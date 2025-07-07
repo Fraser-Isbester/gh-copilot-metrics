@@ -41,6 +41,18 @@ def create_dashboard(
             [{"secondary_y": False}, {"secondary_y": False}],
             [{"secondary_y": False}, {"secondary_y": False}],
         ],
+        subplot_titles=(
+            "Accumulated Lines of Code Over Time",
+            None,  # No title for merged cell
+            "Code Acceptances by Language Over Time", 
+            "Accepted Lines of Code by Editor",
+            "Unique Active Users Per Day",
+            "Acceptance Rate by Language",
+            "PR Summaries by Repository",
+            "Chat Usage (Chats/Copies/Inserts)"
+        ),
+        vertical_spacing=0.12,  # Increase vertical spacing to prevent title overlap
+        horizontal_spacing=0.1,
     )
 
     # 1. Accumulated Lines of Code Over Time (Full Width) - Stacked by Language
@@ -254,87 +266,22 @@ def create_dashboard(
             col=2,
         )
 
-    # Add subplot titles manually
-    fig.add_annotation(
-        text="Accumulated Lines of Code Over Time",
-        xref="paper",
-        yref="paper",
-        x=0.5,
-        y=0.98,
-        showarrow=False,
-        font={"size": 16},
-        xanchor="center",
-    )
-    fig.add_annotation(
-        text="Code Acceptances by Language Over Time",
-        xref="paper",
-        yref="paper",
-        x=0.225,
-        y=0.76,
-        showarrow=False,
-        font={"size": 14},
-        xanchor="center",
-    )
-    fig.add_annotation(
-        text="Accepted Lines of Code by Editor",
-        xref="paper",
-        yref="paper",
-        x=0.775,
-        y=0.76,
-        showarrow=False,
-        font={"size": 14},
-        xanchor="center",
-    )
-    fig.add_annotation(
-        text="Unique Active Users Per Day",
-        xref="paper",
-        yref="paper",
-        x=0.225,
-        y=0.52,
-        showarrow=False,
-        font={"size": 14},
-        xanchor="center",
-    )
-    fig.add_annotation(
-        text="Acceptance Rate by Language",
-        xref="paper",
-        yref="paper",
-        x=0.775,
-        y=0.52,
-        showarrow=False,
-        font={"size": 14},
-        xanchor="center",
-    )
-    fig.add_annotation(
-        text="PR Summaries by Repository",
-        xref="paper",
-        yref="paper",
-        x=0.225,
-        y=0.28,
-        showarrow=False,
-        font={"size": 14},
-        xanchor="center",
-    )
-    fig.add_annotation(
-        text="Chat Usage (Chats/Copies/Inserts)",
-        xref="paper",
-        yref="paper",
-        x=0.775,
-        y=0.28,
-        showarrow=False,
-        font={"size": 14},
-        xanchor="center",
-    )
 
     # Update layout
     fig.update_layout(
-        height=1400,  # Increased height for 4 rows
+        height=1200,  # Reasonable height for 4 rows
         title_text=f"GitHub Copilot Usage Dashboard<br><sub>{timeframe}</sub>",
         title_x=0.5,
+        title_font=dict(size=24),
         showlegend=True,
         barmode="stack",  # Make bars stack
+        margin=dict(l=80, r=80, t=120, b=80),  # Increase top margin for main title
     )
 
+    # Update all axes to use automargin to prevent overlapping
+    fig.update_xaxes(automargin=True)
+    fig.update_yaxes(automargin=True)
+    
     # Update axes labels
     # Row 1 - Accumulated Lines (full width)
     fig.update_xaxes(
@@ -342,7 +289,8 @@ def create_dashboard(
         row=1,
         col=1,
         tickformat="%m/%d",
-        tickangle=45,
+        tickmode="auto",
+        nticks=10,
     )
     fig.update_yaxes(title_text="Accumulated Lines of Code", row=1, col=1)
 
@@ -351,8 +299,9 @@ def create_dashboard(
         title_text="Date",
         row=2,
         col=1,
-        tickformat="%m/%d",  # Show as MM/DD format
-        tickangle=45,  # Rotate labels for better readability
+        tickformat="%m/%d",
+        tickmode="auto",
+        nticks=10,
     )
     fig.update_yaxes(title_text="Code Acceptances", row=2, col=1)
     fig.update_yaxes(title_text="Lines of Code", row=2, col=1, secondary_y=True)
@@ -364,19 +313,38 @@ def create_dashboard(
         title_text="Date",
         row=3,
         col=1,
-        tickformat="%m/%d",  # Show as MM/DD format
-        tickangle=45,  # Rotate labels for better readability
+        tickformat="%m/%d",
+        tickmode="auto",
+        nticks=10,
     )
     fig.update_yaxes(title_text="Active Users", row=3, col=1)
 
-    fig.update_xaxes(title_text="Language", row=3, col=2)
+    fig.update_xaxes(
+        title_text="Language", 
+        row=3, 
+        col=2,
+        tickmode="linear",
+        automargin=True,
+    )
     fig.update_yaxes(title_text="Acceptance Rate (%)", row=3, col=2)
 
     # Row 4 - PR summaries and chat usage
-    fig.update_xaxes(title_text="Repository", row=4, col=1)
+    fig.update_xaxes(
+        title_text="Repository", 
+        row=4, 
+        col=1,
+        tickmode="linear",
+        automargin=True,
+    )
     fig.update_yaxes(title_text="PR Summaries Created", row=4, col=1)
 
-    fig.update_xaxes(title_text="Chat Metrics", row=4, col=2)
+    fig.update_xaxes(
+        title_text="Chat Metrics", 
+        row=4, 
+        col=2,
+        tickmode="linear",
+        automargin=True,
+    )
     fig.update_yaxes(title_text="Count", row=4, col=2)
 
     # Save and open dashboard
